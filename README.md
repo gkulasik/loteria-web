@@ -142,15 +142,48 @@ It then appears in the Settings style picker.
 
 ## Deployment
 
-For always-on LAN hosting, the repo ships a Docker setup that serves the built
-bundle behind nginx. The short version:
+There are two ways to run this, and they're good at different things. Pick based
+on whether you need it to work away from home.
+
+### GitHub Pages (HTTPS, works offline anywhere)
+
+Pushing to `main` triggers the Pages workflow, which builds and publishes the
+app at <https://gkulasik.github.io/loteria-web/>. Because that's a stable public
+HTTPS URL, you can open it once, add it to your home screen, and from then on it
+runs fully offline on that device — at a park, on a plane, wherever. The service
+worker caches everything against that one origin and keeps serving it with no
+network.
+
+HTTPS also means the native Screen Wake Lock API is available, so keep-awake
+uses that directly with no video fallback needed.
+
+### Docker on the home LAN (private, but only on-network)
+
+The repo also ships a Docker setup that serves the built bundle behind nginx on
+a host port, with `restart: unless-stopped` so it survives reboots.
 
 ```bash
 docker compose up -d     # serves on http://<host>:8080
 ```
 
-See [DEPLOY.md](./DEPLOY.md) for the full walkthrough, how to update a running
-container, the plain static-server alternative, and PWA cache caveats.
+The catch worth understanding: a LAN Docker deploy only works while you're on
+that network. A service worker caches per origin, and browsers won't even
+register a service worker over plain HTTP on a non-`localhost` address — so the
+LAN build can't turn into a true carry-it-anywhere offline app. If what you want
+is "load it at home, then use it anywhere with no network," that's the HTTPS
+Pages deploy, not the LAN one.
+
+See [DEPLOY.md](./DEPLOY.md) for both paths in full: Pages setup and base path,
+the Docker update flow, the static-server alternative, and PWA cache caveats.
+
+## Offline / install as an app
+
+On a stable HTTPS origin (the Pages deploy), open the app, then use your
+browser's "Add to Home Screen" or "Install." After that it launches fullscreen
+and runs fully offline on any device, anywhere. On iOS you have to do the "Add
+to Home Screen" step manually in Safari, and iOS may evict the cache if the app
+sits unused for a long stretch — just open it once with a connection to refill
+it before a party.
 
 ## Browser support and the wake-lock note
 
@@ -166,6 +199,11 @@ fallback is just how it keeps the screen on when there's no secure context.
 
 ## License
 
-_TODO — add a license before publishing. Note that the classic Don Clemente card
-art is trademarked and fine only for private use; a public release should ship
-owned artwork._
+Released under the PolyForm Noncommercial License 1.0.0 — see [LICENSE](./LICENSE).
+You're free to use, copy, change, and share it for any noncommercial purpose:
+personal, family, community. Just not for commercial gain.
+
+## Credits and attribution
+
+The classic card art, the Piper voices, and the fonts all come from other
+people's work. See [CREDITS.md](./CREDITS.md) for who and what.

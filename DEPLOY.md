@@ -1,8 +1,34 @@
 # Deploying Lotería del Desierto
 
-This is a static PWA — once built, it's just files behind a web server. The
-recommended setup for always-on LAN hosting is Docker Compose; a plain static
-server works too.
+This is a static PWA — once built, it's just files behind a web server. There
+are two deploy targets set up, and the difference that matters is offline reach:
+
+| Target        | Access            | Works offline                         | Wake Lock        |
+|---------------|-------------------|---------------------------------------|------------------|
+| GitHub Pages  | Public HTTPS URL  | Yes, anywhere once loaded             | Native API       |
+| Docker on LAN | Private, on-network only | Only while you're on that network | Video fallback   |
+
+If you want "load it at home, then use it anywhere with no network," use the
+Pages deploy. The LAN Docker host is great for an always-on caller in the house,
+but it can't become a carry-it-anywhere offline app — more on why below.
+
+## GitHub Pages (HTTPS, offline anywhere)
+
+A push to `main` triggers `deploy.yml`, which builds the app and publishes it at
+<https://gkulasik.github.io/loteria-web/>.
+
+One-time setup in the repo: go to **Settings → Pages** and set the source to
+**GitHub Actions**. After that, every push to `main` redeploys on its own.
+
+The build uses a base path of `/loteria-web/` so asset URLs resolve correctly
+under the project-pages subpath. That's already wired in the build config — just
+keep the published repo name matching the base path.
+
+Why this one works offline anywhere: the origin is a stable public HTTPS URL, so
+a browser will register the service worker and cache the whole app against that
+origin. Open it once, add it to the home screen, and it runs with no network on
+that device from then on. HTTPS is also a secure context, so the native Screen
+Wake Lock API is available and no video fallback is needed.
 
 ## Docker (always-on LAN host)
 
@@ -23,6 +49,14 @@ device on the network at `http://<host-ip>:8080` and it's ready.
 | Host port   | `8080`           |
 | Restart     | `unless-stopped` |
 | Server      | nginx (static)   |
+
+The downside, stated plainly: this only works while you're on the same network,
+and it can't become a true offline-anywhere app. Two reasons. A service worker
+caches per origin, so a cache built against `http://192.168.1.20:8080` is tied
+to that address and means nothing off the LAN. And browsers refuse to register a
+service worker at all over plain HTTP on a non-`localhost` host, so the LAN build
+never gets to cache itself for offline use the way the HTTPS Pages build does.
+For a persistent carry-anywhere install, use Pages.
 
 ### Updating the running container
 
