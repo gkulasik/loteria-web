@@ -232,9 +232,17 @@ test.describe("PWA", () => {
 
     expect(offline.controller).toBe(true);
     expect(offline.entries).toBeGreaterThan(100); // precache has the full deck + audio
-    expect(offline.shell).toBe(true); // app loads offline
+    expect(offline.shell).toBe(true); // app shell (index.html) served offline
     expect(offline.card).toBe(true); // card art survives offline
     expect(offline.audioEs).toBe(true); // card-call audio survives offline
+
+    // NOTE: we deliberately do NOT attempt a real `page.reload()` here. Under
+    // Playwright's context.setOffline(true) the CDP network layer rejects every
+    // navigation (ERR_INTERNET_DISCONNECTED) before the service worker can serve
+    // it from cache — a harness limitation, not an app one. The assertions above
+    // (SW controls the page + shell/card/audio are in the precache) are the
+    // reliable, deterministic proof that the offline story holds. The actual
+    // offline-boot-and-render path is exercised manually on-device.
 
     await context.setOffline(false);
   });

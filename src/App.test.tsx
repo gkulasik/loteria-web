@@ -103,12 +103,16 @@ describe("App — round lifecycle with seeded order", () => {
     const user = userEvent.setup();
     renderApp();
     await startRound(user);
-    const primary = screen.getByRole("button", { name: /pausa|continuar/i });
-    await user.click(primary);
-    // after clicking once it should flip between states
-    expect(
-      screen.getByRole("button", { name: /pausa|continuar/i }),
-    ).toBeInTheDocument();
+    // starts playing -> primary shows "Pausa"
+    expect(screen.getByRole("button", { name: /pausa/i })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /pausa/i }));
+    // after pausing, the label must flip to "Continuar" and no longer be "Pausa"
+    expect(screen.getByRole("button", { name: /continuar/i })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /pausa/i })).not.toBeInTheDocument();
+    // clicking again flips back to "Pausa"
+    await user.click(screen.getByRole("button", { name: /continuar/i }));
+    expect(screen.getByRole("button", { name: /pausa/i })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /continuar/i })).not.toBeInTheDocument();
   });
 });
 
@@ -140,15 +144,18 @@ describe("App — settings dialog", () => {
     renderApp();
     await user.click(screen.getByRole("button", { name: /ajustes/i }));
     const slider = screen.getByRole("slider");
-    // jsdom range input: set value directly
+    // fireEvent.change patches React's value tracker so onChange actually fires
+    // with the new value (a raw dispatchEvent is ignored by React's synthetic
+    // event system and the controlled input snaps back to state).
     await act(async () => {
-      (slider as HTMLInputElement).value = "7";
-      slider.dispatchEvent(new Event("change", { bubbles: true }));
+      fireEvent.change(slider, { target: { value: "7" } });
     });
-    // localStorage write is debounced via effect; flush microtasks
+    // localStorage write happens in a prefs effect; flush microtasks
     await act(async () => {});
     const saved = localStorage.getItem("loteria.prefs");
     expect(saved).toBeTruthy();
+    // the actual speed value must be persisted, not just some prefs blob
+    expect(JSON.parse(saved!).speed).toBe(7);
   });
 });
 
