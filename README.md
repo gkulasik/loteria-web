@@ -36,12 +36,12 @@ no backend and no network.
 
 ## Screenshots
 
-_Placeholder — add captures of the caller view, the called-cards strip, and the
-settings panel here before handing the repo off._
+| Start | Playing | Settings |
+|-------|---------|----------|
+| ![Start screen](docs/screenshots/start.png) | ![Calling a card](docs/screenshots/playing.png) | ![Settings panel](docs/screenshots/settings.png) |
 
-| Caller | Settings |
-|--------|----------|
-| _TODO_ | _TODO_   |
+Shown in Spanish; the whole interface (and the announcer's voice) switches to
+English from the language toggle.
 
 ## Quick start
 
