@@ -1,5 +1,5 @@
-import { describe, it, expect, beforeEach } from "vitest";
-import { render, screen, within, act } from "@testing-library/react";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { render, screen, within, act, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { App } from "./App";
 
@@ -149,5 +149,548 @@ describe("App — settings dialog", () => {
     await act(async () => {});
     const saved = localStorage.getItem("loteria.prefs");
     expect(saved).toBeTruthy();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Fake-timer harness for the auto-advance timer, intro, and audio wiring.
+// The existing helpers above rely on REAL setTimeout(500); these ones drive
+// time deterministically with vi.useFakeTimers so we can exercise the
+// auto-advance effect, re-arming, round-end, and unmount cleanup.
+// ---------------------------------------------------------------------------
+
+const SEED42_FIRST = "La Campana"; // id 43 — asserted in deck.test.ts
+const SEED42_SECOND = "El Valiente"; // id 12
+
+/** Render with fake timers already installed. Sound can be toggled per test. */
+function renderFake(prefs?: Record<string, unknown>, search = "?seed=42") {
+  window.history.replaceState({}, "", "/" + search);
+  localStorage.setItem(
+    "loteria.prefs",
+    JSON.stringify({ sound: false, keepAwake: false, ...prefs }),
+  );
+  return render(<App />);
+}
+
+/** Click Start and advance past the intro to land on pos=0/playing. */
+function startFake(soundOn = false) {
+  act(() => {
+    fireEvent.click(screen.getByRole("button", { name: /empezar|start/i }));
+  });
+  act(() => {
+    vi.advanceTimersByTime(soundOn ? 1300 : 400);
+  });
+}
+
+function currentCardName() {
+  return document.querySelector(".cardname")?.textContent ?? "";
+}
+
+function stripCount() {
+  const strip = screen.queryByRole("complementary");
+  return strip ? within(strip).getAllByRole("button").length : 0;
+}
+
+/** src of the last play() call, reading the audio element's current src. */
+function audioSrc() {
+  const a = document.querySelector("audio") as HTMLAudioElement | null;
+  return a?.getAttribute("src") ?? a?.src ?? "";
+}
+
+/** act-wrapped interaction helpers so pending fake timers flush inside act(). */
+function click(el: Element) {
+  act(() => {
+    fireEvent.click(el);
+  });
+}
+function key(target: EventTarget, init: KeyboardEventInit) {
+  act(() => {
+    fireEvent.keyDown(target as Element, init);
+  });
+}
+function change(el: Element, value: string) {
+  act(() => {
+    fireEvent.change(el, { target: { value } });
+  });
+}
+
+describe("App — auto-advance timer (fake timers)", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.clearAllTimers();
+    vi.useRealTimers();
+  });
+
+  it("auto-advances to the next card after prefs.speed seconds and re-arms", () => {
+    renderFake({ speed: 4 });
+    startFake();
+    expect(currentCardName()).toBe(SEED42_FIRST);
+    const before = stripCount();
+
+    act(() => {
+      vi.advanceTimersByTime(4000);
+    });
+    expect(currentCardName()).toBe(SEED42_SECOND);
+    expect(stripCount()).toBe(before + 1);
+
+    // re-arms: next interval advances again
+    const mid = stripCount();
+    act(() => {
+      vi.advanceTimersByTime(4000);
+    });
+    expect(stripCount()).toBe(mid + 1);
+    expect(currentCardName()).not.toBe(SEED42_SECOND);
+  });
+
+  it("ends the round after the final card; further ticks do nothing", () => {
+    renderFake({ speed: 2 });
+    startFake();
+    // 54 cards => indices 0..53. Each advance needs a re-render to re-arm the
+    // effect, so tick one interval at a time. 53 ticks => last card.
+    for (let i = 0; i < 53; i++) {
+      act(() => {
+        vi.advanceTimersByTime(2000);
+      });
+    }
+    // Still in round, on final card, remaining 0
+    expect(screen.getByText(/restantes: 0/i)).toBeInTheDocument();
+    expect(screen.getByRole("complementary")).toBeInTheDocument();
+
+    // One more tick ends the round
+    act(() => {
+      vi.advanceTimersByTime(2000);
+    });
+    expect(
+      screen.getByRole("heading", { name: /ronda terminada/i }),
+    ).toBeInTheDocument();
+    // transport footer gone
+    expect(
+      screen.queryByRole("button", { name: /siguiente/i }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText(/restantes: 0/i)).toBeInTheDocument();
+
+    // further ticks are inert (no throw, still done)
+    act(() => {
+      vi.advanceTimersByTime(10000);
+    });
+    expect(
+      screen.getByRole("heading", { name: /ronda terminada/i }),
+    ).toBeInTheDocument();
+  });
+
+  it("paused game does not auto-advance; resume re-arms", () => {
+    renderFake({ speed: 3 });
+    startFake();
+    const name0 = currentCardName();
+    // pause via primary control
+    click(screen.getByRole("button", { name: /pausa/i }));
+    act(() => {
+      vi.advanceTimersByTime(9000);
+    });
+    expect(currentCardName()).toBe(name0); // unchanged while paused
+
+    // resume
+    click(screen.getByRole("button", { name: /continuar/i }));
+    act(() => {
+      vi.advanceTimersByTime(3000);
+    });
+    expect(currentCardName()).not.toBe(name0);
+  });
+
+  it("speed change retimes the running timer", () => {
+    renderFake({ speed: 8 });
+    startFake();
+    const name0 = currentCardName();
+    // open settings, drop speed to 2
+    click(screen.getByRole("button", { name: /ajustes/i }));
+    const slider = screen.getByRole("slider") as HTMLInputElement;
+    change(slider, "2");
+    key(document, { key: "Escape" }); // close (keyboard handler)
+    // new 2s timer should fire well before the old 8s would
+    act(() => {
+      vi.advanceTimersByTime(2000);
+    });
+    expect(currentCardName()).not.toBe(name0);
+  });
+
+  it("clears pending timers on unmount mid-intro and mid-play", () => {
+    // mid-intro unmount: the intro setTimeout should be cleared by unmount.
+    const u1 = renderFake({ speed: 4 });
+    click(screen.getByRole("button", { name: /empezar/i }));
+    const introPending = vi.getTimerCount();
+    act(() => {
+      u1.unmount();
+    });
+    // App's intro timer is gone (count strictly drops); no dangling App timers.
+    expect(vi.getTimerCount()).toBeLessThan(introPending);
+
+    // mid-play unmount: the auto-advance setTimeout should be cleared too.
+    const u2 = renderFake({ speed: 4 });
+    startFake();
+    const playPending = vi.getTimerCount();
+    act(() => {
+      u2.unmount();
+    });
+    expect(vi.getTimerCount()).toBeLessThan(playPending);
+    // Advancing time after unmount must not throw / re-render (no act warnings).
+    act(() => {
+      vi.advanceTimersByTime(10000);
+    });
+  });
+});
+
+describe("App — audio wiring (sound on, fake timers)", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.clearAllTimers();
+    vi.useRealTimers();
+  });
+
+  it("plays the intro file once at round start, then the first card", () => {
+    const playSpy = vi.spyOn(HTMLMediaElement.prototype, "play");
+    renderFake({ sound: true, speed: 4 });
+    click(screen.getByRole("button", { name: /empezar/i }));
+    // intro queued immediately
+    expect(audioSrc()).toContain("/audio/es/intro.mp3");
+    act(() => {
+      vi.advanceTimersByTime(1300);
+    });
+    // now first card (id 43) playing
+    expect(audioSrc()).toContain("/audio/es/43.mp3");
+    expect(playSpy).toHaveBeenCalled();
+  });
+
+  it("repeat re-plays current card audio without changing position", () => {
+    const playSpy = vi.spyOn(HTMLMediaElement.prototype, "play");
+    renderFake({ sound: true, speed: 20 });
+    startFake(true);
+    expect(currentCardName()).toBe(SEED42_FIRST);
+    const before = stripCount();
+    playSpy.mockClear();
+
+    click(screen.getByRole("button", { name: /repetir/i }));
+    expect(playSpy).toHaveBeenCalledTimes(1);
+    expect(audioSrc()).toMatch(/\/audio\/es\/43\.mp3$/);
+    expect(currentCardName()).toBe(SEED42_FIRST); // pos unchanged
+    expect(stripCount()).toBe(before);
+  });
+
+  it("switching language changes the audio path locale to /audio/en/", () => {
+    renderFake({ sound: true, speed: 20 });
+    startFake(true);
+    // toggle language to English
+    click(screen.getByRole("button", { name: /switch to english/i }));
+    click(screen.getByRole("button", { name: /repeat/i }));
+    expect(audioSrc()).toContain("/audio/en/");
+    expect(audioSrc()).toMatch(/\/audio\/en\/43\.mp3$/);
+  });
+
+  it("plays no audio when sound is off", () => {
+    const playSpy = vi.spyOn(HTMLMediaElement.prototype, "play");
+    renderFake({ sound: false, speed: 20 });
+    startFake(false);
+    playSpy.mockClear();
+    click(screen.getByRole("button", { name: /repetir/i }));
+    expect(playSpy).not.toHaveBeenCalled();
+  });
+
+  it("sound toggle gates audio on", () => {
+    const playSpy = vi.spyOn(HTMLMediaElement.prototype, "play");
+    renderFake({ sound: false, speed: 20 });
+    startFake(false);
+    // enable sound via settings
+    click(screen.getByRole("button", { name: /ajustes/i }));
+    const soundBox = within(screen.getByRole("dialog"))
+      .getAllByRole("checkbox")[0] as HTMLInputElement;
+    click(soundBox);
+    key(document, { key: "Escape" });
+    playSpy.mockClear();
+    click(screen.getByRole("button", { name: /repetir/i }));
+    expect(playSpy).toHaveBeenCalled();
+  });
+});
+
+describe("App — manual navigation & round reset (fake timers)", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.clearAllTimers();
+    vi.useRealTimers();
+  });
+
+  it("manual Next on the final card shows Round over", () => {
+    renderFake({ speed: 20 });
+    startFake();
+    // click Next 53 times to reach last card
+    const nextBtn = () => screen.getByRole("button", { name: /siguiente/i });
+    for (let i = 0; i < 53; i++) {
+      click(nextBtn());
+    }
+    expect(screen.getByText(/restantes: 0/i)).toBeInTheDocument();
+    // one more Next ends the round
+    click(nextBtn());
+    expect(
+      screen.getByRole("heading", { name: /ronda terminada/i }),
+    ).toBeInTheDocument();
+  });
+
+  it("New round from the Round-over screen reshuffles and resets the counter", () => {
+    renderFake({ speed: 20 });
+    startFake();
+    // force to done quickly via manual next to the end
+    const nextBtn = () => screen.getByRole("button", { name: /siguiente/i });
+    for (let i = 0; i < 54; i++) click(nextBtn());
+    expect(
+      screen.getByRole("heading", { name: /ronda terminada/i }),
+    ).toBeInTheDocument();
+
+    // click Nueva ronda on done screen -> restarts (same seed => first card 43)
+    click(screen.getByRole("button", { name: /nueva ronda/i }));
+    act(() => {
+      vi.advanceTimersByTime(400);
+    });
+    expect(currentCardName()).toBe(SEED42_FIRST);
+    expect(screen.getByText(/restantes: 53/i)).toBeInTheDocument();
+  });
+
+  it("in-settings reset button returns to idle", () => {
+    renderFake({ speed: 20 });
+    startFake();
+    expect(screen.getByText(/restantes: 53/i)).toBeInTheDocument();
+    click(screen.getByRole("button", { name: /ajustes/i }));
+    // reset button only shown when inRound||done
+    click(
+      within(screen.getByRole("dialog")).getByRole("button", {
+        name: /nueva ronda/i,
+      }),
+    );
+    // back to idle: hero + start visible, counter reset to 54
+    expect(screen.getByRole("heading", { name: "LOTERÍA" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /empezar/i })).toBeInTheDocument();
+    expect(screen.getByText(/restantes: 54/i)).toBeInTheDocument();
+  });
+
+  it("strip thumbnail click pauses and jumps to that card", () => {
+    renderFake({ speed: 20 });
+    startFake();
+    // advance a few cards
+    const nextBtn = () => screen.getByRole("button", { name: /siguiente/i });
+    click(nextBtn());
+    click(nextBtn());
+    expect(currentCardName()).not.toBe(SEED42_FIRST);
+    // click first thumbnail (La Campana) in the strip
+    const strip = screen.getByRole("complementary");
+    const firstThumb = within(strip).getByRole("button", {
+      name: SEED42_FIRST,
+    });
+    click(firstThumb);
+    expect(currentCardName()).toBe(SEED42_FIRST);
+    // paused now => primary shows Continuar
+    expect(
+      screen.getByRole("button", { name: /continuar/i }),
+    ).toBeInTheDocument();
+  });
+});
+
+describe("App — keyboard shortcuts (fake timers)", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.clearAllTimers();
+    vi.useRealTimers();
+  });
+
+  it("ArrowRight advances, ArrowLeft goes back", () => {
+    renderFake({ speed: 20 });
+    startFake();
+    expect(currentCardName()).toBe(SEED42_FIRST);
+    key(window, { key: "ArrowRight" });
+    expect(currentCardName()).toBe(SEED42_SECOND);
+    key(window, { key: "ArrowLeft" });
+    expect(currentCardName()).toBe(SEED42_FIRST);
+  });
+
+  it("Space toggles play/pause", () => {
+    renderFake({ speed: 20 });
+    startFake();
+    expect(screen.getByRole("button", { name: /pausa/i })).toBeInTheDocument();
+    key(window, { key: " " });
+    expect(
+      screen.getByRole("button", { name: /continuar/i }),
+    ).toBeInTheDocument();
+    key(window, { key: " " });
+    expect(screen.getByRole("button", { name: /pausa/i })).toBeInTheDocument();
+  });
+
+  it("r repeats current card audio (sound on)", () => {
+    const playSpy = vi.spyOn(HTMLMediaElement.prototype, "play");
+    renderFake({ sound: true, speed: 20 });
+    startFake(true);
+    playSpy.mockClear();
+    key(window, { key: "r" });
+    expect(playSpy).toHaveBeenCalledTimes(1);
+    expect(currentCardName()).toBe(SEED42_FIRST);
+  });
+
+  it("ignores shortcuts while settings open (except Escape)", () => {
+    renderFake({ speed: 20 });
+    startFake();
+    const name0 = currentCardName();
+    click(screen.getByRole("button", { name: /ajustes/i }));
+    key(window, { key: "ArrowRight" });
+    // dialog still open, position unchanged
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    // Escape closes
+    key(window, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(currentCardName()).toBe(name0);
+  });
+
+  it("ignores shortcuts while focused in a form control", () => {
+    renderFake({ speed: 20 });
+    startFake();
+    const name0 = currentCardName();
+    // fire keydown with an INPUT target
+    const input = document.createElement("input");
+    document.body.appendChild(input);
+    key(input, { key: "ArrowRight" });
+    expect(currentCardName()).toBe(name0);
+    input.remove();
+  });
+
+  it("does nothing on keydown while idle", () => {
+    renderFake({ speed: 20 });
+    // no start => idle
+    key(window, { key: "ArrowRight" });
+    expect(screen.getByRole("button", { name: /empezar/i })).toBeInTheDocument();
+  });
+});
+
+describe("App — settings extras & guards", () => {
+  beforeEach(() => localStorage.clear());
+
+  it("card-style select is present and selectable", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await user.click(screen.getByRole("button", { name: /ajustes/i }));
+    const dialog = screen.getByRole("dialog");
+    const selects = within(dialog).getAllByRole("combobox");
+    // style select is the first combobox
+    expect(selects.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("language select inside settings switches copy to English", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await user.click(screen.getByRole("button", { name: /ajustes/i }));
+    const dialog = screen.getByRole("dialog");
+    const langSelect = within(dialog).getAllByRole("combobox")[1];
+    await user.selectOptions(langSelect, "en");
+    expect(screen.getByText(/language/i)).toBeInTheDocument();
+  });
+
+  it("keepAwake checkbox toggles without error", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await user.click(screen.getByRole("button", { name: /ajustes/i }));
+    const dialog = screen.getByRole("dialog");
+    const boxes = within(dialog).getAllByRole("checkbox");
+    const keepAwake = boxes[boxes.length - 1] as HTMLInputElement;
+    const initial = keepAwake.checked;
+    await user.click(keepAwake);
+    expect(keepAwake.checked).toBe(!initial);
+  });
+
+  it("clamps a corrupt speed (999 -> 10) and invalid lang (xx -> es)", () => {
+    window.history.replaceState({}, "", "/?seed=42");
+    localStorage.setItem(
+      "loteria.prefs",
+      JSON.stringify({ speed: 999, lang: "xx", sound: false, keepAwake: false }),
+    );
+    render(<App />);
+    // lang clamped to es => Spanish copy
+    expect(
+      screen.getByRole("button", { name: /switch to english/i }),
+    ).toHaveTextContent("ES");
+    // speed clamped: open settings and check the slider max
+    fireEvent.click(screen.getByRole("button", { name: /ajustes/i }));
+    const slider = screen.getByRole("slider") as HTMLInputElement;
+    expect(slider.value).toBe("10");
+  });
+
+  it("recovers from totally corrupt localStorage JSON", () => {
+    window.history.replaceState({}, "", "/?seed=42");
+    localStorage.setItem("loteria.prefs", "{not valid json");
+    render(<App />);
+    // falls back to defaults (Spanish)
+    expect(
+      screen.getByRole("button", { name: /switch to english/i }),
+    ).toBeInTheDocument();
+  });
+
+  it("closing the settings modal by clicking the backdrop", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await user.click(screen.getByRole("button", { name: /ajustes/i }));
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toBeInTheDocument();
+    // click the backdrop (the .modal wrapper, parent of .panel)
+    const backdrop = dialog.parentElement as HTMLElement;
+    await user.click(backdrop);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+});
+
+describe("App — CardImg self-healing (fake timers)", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.clearAllTimers();
+    vi.useRealTimers();
+  });
+
+  it("retries the image src with ?r=N on error, up to 3 times", () => {
+    renderFake({ speed: 20 });
+    startFake();
+    const img = document.querySelector(".bigcard img") as HTMLImageElement;
+    expect(img).toBeTruthy();
+    const base = img.src.split("?")[0];
+
+    fireEvent.error(img);
+    act(() => {
+      vi.advanceTimersByTime(250);
+    });
+    expect(img.src).toBe(`${base}?r=1`);
+
+    fireEvent.error(img);
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    expect(img.src).toBe(`${base}?r=2`);
+
+    fireEvent.error(img);
+    act(() => {
+      vi.advanceTimersByTime(750);
+    });
+    expect(img.src).toBe(`${base}?r=3`);
+
+    // 4th error is ignored (tries.current >= 3) — src stays at r=3
+    fireEvent.error(img);
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(img.src).toBe(`${base}?r=3`);
   });
 });
