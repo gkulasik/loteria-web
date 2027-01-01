@@ -24,7 +24,9 @@ export default defineConfig({
         scope: base,
         start_url: base,
         icons: [
-          { src: "cards/classic/6.png", sizes: "262x414", type: "image/png" }
+          { src: "icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+          { src: "icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+          { src: "icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" }
         ]
       },
       workbox: {
