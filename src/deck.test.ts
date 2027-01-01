@@ -125,6 +125,32 @@ describe("seedFromSearch", () => {
   it("returns undefined for a non-numeric seed", () => {
     expect(seedFromSearch("?seed=abc")).toBeUndefined();
   });
+
+  // N6: edge cases for empty / missing seed values
+  it("returns 0 for an empty seed value (documented behavior)", () => {
+    expect(seedFromSearch("?seed=")).toBe(0);
+  });
+
+  it("returns undefined for an empty search string and a non-numeric seed", () => {
+    expect(seedFromSearch("")).toBeUndefined();
+    expect(seedFromSearch("?seed=abc")).toBeUndefined();
+  });
+});
+
+describe("edge cases", () => {
+  // N4: empty and singleton inputs
+  it("fisherYates([]) returns []", () => {
+    expect(fisherYates([])).toEqual([]);
+  });
+
+  it("fisherYates([7]) returns [7]", () => {
+    expect(fisherYates([7])).toEqual([7]);
+  });
+
+  // N5: seed normalization via >>> 0 coercion
+  it("mulberry32 normalizes seeds with >>> 0 (-1 === 4294967295)", () => {
+    expect(mulberry32(-1)()).toBe(mulberry32(4294967295)());
+  });
 });
 
 describe("STYLES registry", () => {
