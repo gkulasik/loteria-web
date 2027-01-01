@@ -1,0 +1,9 @@
+node_modules
+dist
+.ttsvenv
+.voices
+.playwright-cli
+*.log
+test-results
+playwright-report
+tsconfig.tsbuildinfo
