@@ -55,7 +55,7 @@ function loadPrefs(): Persisted {
     const merged = { ...DEFAULTS, ...raw };
     // validate / clamp so a corrupt store can't crash or stall the timer
     return {
-      lang: merged.lang === "en" ? "en" : "es",
+      lang: merged.lang === "en" || merged.lang === "pl" ? merged.lang : "es",
       styleId: STYLES.some((s) => s.id === merged.styleId) ? merged.styleId : DEFAULTS.styleId,
       speed: Number.isFinite(merged.speed) ? Math.min(10, Math.max(2, Math.round(merged.speed))) : DEFAULTS.speed,
       sound: typeof merged.sound === "boolean" ? merged.sound : DEFAULTS.sound,
@@ -295,8 +295,14 @@ export function App() {
       <header className="topbar">
         <button
           className="lang"
-          aria-label={prefs.lang === "es" ? "Switch to English" : "Cambiar a Español"}
-          onClick={() => setPrefs((p) => ({ ...p, lang: p.lang === "es" ? "en" : "es" }))}
+          aria-label="Change language"
+          onClick={() =>
+            setPrefs((p) => {
+              const order: Lang[] = ["es", "en", "pl"];
+              const next = order[(order.indexOf(p.lang) + 1) % order.length];
+              return { ...p, lang: next };
+            })
+          }
         >
           {prefs.lang.toUpperCase()}
         </button>
@@ -455,6 +461,7 @@ export function App() {
               <select value={prefs.lang} onChange={(e) => setPrefs((p) => ({ ...p, lang: e.target.value as Lang }))}>
                 <option value="es">Español</option>
                 <option value="en">English</option>
+                <option value="pl">Polski</option>
               </select>
             </label>
 
@@ -465,7 +472,7 @@ export function App() {
 
             <label className="row toggle">
               <span>
-                {t.keepAwake} {wake.supported ? "" : `(${prefs.lang === "es" ? "no disponible" : "unavailable"})`}
+                {t.keepAwake} {wake.supported ? "" : `(${prefs.lang === "es" ? "no disponible" : prefs.lang === "pl" ? "niedostępne" : "unavailable"})`}
               </span>
               <input
                 type="checkbox"

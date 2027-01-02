@@ -5,6 +5,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VOICES = {
     "es": (f"{ROOT}/.voices/es_MX-claude-high.onnx", "\u00a1Corre y se va!"),
     "en": (f"{ROOT}/.voices/en_US-lessac-high.onnx", "Here it comes!"),
+    "pl": (f"{ROOT}/.voices/pl_PL-gosia-medium.onnx", "Uwaga, zaczynamy!"),
 }
 cards = json.load(open(f"{ROOT}/data/cards.json"))
 

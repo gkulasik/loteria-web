@@ -1,19 +1,23 @@
 import { describe, it, expect } from "vitest";
 import { UI } from "./i18n";
 
+const LANGS = ["es", "en", "pl"] as const;
+
 describe("i18n UI string tables", () => {
-  // M6: key parity between languages
-  it("es and en expose exactly the same keys", () => {
-    expect(Object.keys(UI.en).sort()).toEqual(Object.keys(UI.es).sort());
+  // M6: key parity across all languages
+  it("all languages expose exactly the same keys", () => {
+    const esKeys = Object.keys(UI.es).sort();
+    for (const lang of LANGS) {
+      expect(Object.keys(UI[lang]).sort(), `${lang} keys`).toEqual(esKeys);
+    }
   });
 
-  // M7: all values non-empty in both languages
-  it("every string value is non-empty in both languages", () => {
-    for (const [key, value] of Object.entries(UI.es)) {
-      expect(value.trim().length, `es.${key}`).toBeGreaterThan(0);
-    }
-    for (const [key, value] of Object.entries(UI.en)) {
-      expect(value.trim().length, `en.${key}`).toBeGreaterThan(0);
+  // M7: all values non-empty in every language
+  it("every string value is non-empty in every language", () => {
+    for (const lang of LANGS) {
+      for (const [key, value] of Object.entries(UI[lang])) {
+        expect(value.trim().length, `${lang}.${key}`).toBeGreaterThan(0);
+      }
     }
   });
 
@@ -22,6 +26,13 @@ describe("i18n UI string tables", () => {
     expect(UI.es.start).not.toBe(UI.en.start);
     expect(UI.es.newRound).not.toBe(UI.en.newRound);
     expect(UI.es.settings).not.toBe(UI.en.settings);
+  });
+
+  it("Polish copy is localized (differs from ES/EN on key labels)", () => {
+    expect(UI.pl.settings).not.toBe(UI.es.settings);
+    expect(UI.pl.settings).not.toBe(UI.en.settings);
+    expect(UI.pl.newRound).not.toBe(UI.es.newRound);
+    expect(UI.pl.newRound).not.toBe(UI.en.newRound);
   });
 
   // NICE: inverted exclamation preserved

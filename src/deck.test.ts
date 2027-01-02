@@ -21,15 +21,21 @@ describe("cards.json data integrity", () => {
     expect(sorted).toEqual(Array.from({ length: 54 }, (_, i) => i + 1));
   });
 
-  it("every card has non-empty es and en names", () => {
+  it("every card has non-empty es, en and pl names", () => {
     for (const c of CARDS) {
       expect(c.es.trim().length).toBeGreaterThan(0);
       expect(c.en.trim().length).toBeGreaterThan(0);
+      expect(c.pl.trim().length).toBeGreaterThan(0);
     }
   });
 
   it("has no duplicate Spanish names", () => {
     const names = CARDS.map((c) => c.es);
+    expect(new Set(names).size).toBe(54);
+  });
+
+  it("has no duplicate Polish names", () => {
+    const names = CARDS.map((c) => c.pl);
     expect(new Set(names).size).toBe(54);
   });
 });

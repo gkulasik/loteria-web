@@ -72,9 +72,19 @@ test.describe("Lotería caller — controls & edge cases", () => {
 
   test("language toggle switches UI to English", async ({ page }) => {
     await page.goto(SEED_URL);
-    await page.getByRole("button", { name: /switch to english/i }).click();
+    await page.getByRole("button", { name: /change language/i }).click();
     await expect(page.getByRole("button", { name: /^start$/i })).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  });
+
+  test("language cycle reaches Polish and switches UI copy", async ({ page }) => {
+    await page.goto(SEED_URL);
+    const langBtn = page.getByRole("button", { name: /change language/i });
+    await langBtn.click(); // es -> en
+    await langBtn.click(); // en -> pl
+    await expect(page.locator("html")).toHaveAttribute("lang", "pl");
+    await expect(langBtn).toHaveText("PL");
+    await expect(page.getByRole("button", { name: /ustawienia/i })).toBeVisible();
   });
 
   test("settings dialog opens, changes speed, and closes with Escape", async ({ page }) => {
@@ -157,7 +167,7 @@ test.describe("Lotería caller — round lifecycle & persistence", () => {
   test("settings (language + speed) persist across reload via localStorage", async ({ page }) => {
     await page.goto(SEED_URL);
     // switch to English
-    await page.getByRole("button", { name: /switch to english/i }).click();
+    await page.getByRole("button", { name: /change language/i }).click();
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     // open settings (English label "Settings") and set speed to 8
     await page.getByRole("button", { name: /settings/i }).click();
