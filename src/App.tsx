@@ -43,7 +43,7 @@ interface Persisted {
 
 const DEFAULTS: Persisted = {
   lang: "es",
-  styleId: "classic",
+  styleId: "papelpicado",
   speed: 4,
   sound: true,
   keepAwake: true,
@@ -352,7 +352,7 @@ export function App() {
           {inRound && currentCard && (
             <div className="bigcard">
               <CardImg
-                src={`${import.meta.env.BASE_URL}cards/${style.dir}/${currentCard.id}.png`}
+                src={`${import.meta.env.BASE_URL}cards/${style.dir}/${currentCard.id}.${style.ext}`}
                 alt={currentCard[prefs.lang]}
               />
               <div className="cardname" aria-live="assertive">
@@ -382,7 +382,7 @@ export function App() {
                   aria-label={c[prefs.lang]}
                   title={c[prefs.lang]}
                 >
-                  <CardImg src={`${import.meta.env.BASE_URL}cards/${style.dir}/${id}.png`} alt="" />
+                  <CardImg src={`${import.meta.env.BASE_URL}cards/${style.dir}/${id}.${style.ext}`} alt="" />
                 </button>
               );
             })}

@@ -9,11 +9,15 @@ export interface CardStyle {
   id: string;
   name: string;
   dir: string; // under /cards/
+  ext: "webp" | "png"; // image format for this deck's folder
 }
 
-// Add new styles here. Each folder must contain 1.png .. 54.png keyed to card id.
+// Add new styles here. Each folder must contain 1.<ext> .. 54.<ext> keyed to card id.
+// Order matters: the first entry is the default for new players.
 export const STYLES: CardStyle[] = [
-  { id: "classic", name: "Clásico", dir: "classic" },
+  { id: "papelpicado", name: "Papel Picado", dir: "papelpicado", ext: "webp" },
+  { id: "diademuertos", name: "Día de Muertos", dir: "diademuertos", ext: "webp" },
+  { id: "classic", name: "Clásico", dir: "classic", ext: "png" },
 ];
 
 /**
