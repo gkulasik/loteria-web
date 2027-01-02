@@ -2,6 +2,7 @@ export interface Card {
   id: number;
   es: string;
   en: string;
+  pl: string;
 }
 
 export interface CardStyle {

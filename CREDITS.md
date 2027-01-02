@@ -25,8 +25,9 @@ please reach out and I'll sort it out, no hassle.
 ## Audio
 
 The announcer voices are generated offline with [Piper](https://github.com/rhasspy/piper),
-rhasspy's neural text-to-speech (MIT licensed). Two voices do the calling:
-`es_MX-claude-high` for Spanish and `en_US-lessac-high` for English. Thanks to
+rhasspy's neural text-to-speech (MIT licensed). Three voices do the calling:
+`es_MX-claude-high` for Spanish, `en_US-lessac-high` for English, and
+`pl_PL-gosia-medium` for Polish. Thanks to
 the Piper and rhasspy folks for making good offline TTS that anyone can run.
 
 ## Fonts

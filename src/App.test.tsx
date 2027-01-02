@@ -37,7 +37,7 @@ describe("App — initial render", () => {
 
   it("starts in Spanish by default", () => {
     renderApp();
-    expect(screen.getByRole("button", { name: /switch to english/i })).toHaveTextContent("ES");
+    expect(screen.getByRole("button", { name: /change language/i })).toHaveTextContent("ES");
   });
 
   it("shows remaining count of 54 before start", () => {
@@ -52,7 +52,7 @@ describe("App — language toggle", () => {
   it("flips UI copy to English when toggled", async () => {
     const user = userEvent.setup();
     renderApp();
-    await user.click(screen.getByRole("button", { name: /switch to english/i }));
+    await user.click(screen.getByRole("button", { name: /change language/i }));
     expect(screen.getByRole("button", { name: /start/i })).toBeInTheDocument();
     expect(screen.getByText(/remaining: 54/i)).toBeInTheDocument();
   });
@@ -60,8 +60,19 @@ describe("App — language toggle", () => {
   it("sets document lang attribute", async () => {
     const user = userEvent.setup();
     renderApp();
-    await user.click(screen.getByRole("button", { name: /switch to english/i }));
+    await user.click(screen.getByRole("button", { name: /change language/i }));
     expect(document.documentElement.lang).toBe("en");
+  });
+
+  it("cycles through to Polish on a third toggle", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    const langBtn = screen.getByRole("button", { name: /change language/i });
+    await user.click(langBtn); // es -> en
+    await user.click(langBtn); // en -> pl
+    expect(document.documentElement.lang).toBe("pl");
+    expect(langBtn).toHaveTextContent("PL");
+    expect(screen.getByText(/pozosta\u0142e: 54/i)).toBeInTheDocument();
   });
 });
 
@@ -392,7 +403,7 @@ describe("App — audio wiring (sound on, fake timers)", () => {
     renderFake({ sound: true, speed: 20 });
     startFake(true);
     // toggle language to English
-    click(screen.getByRole("button", { name: /switch to english/i }));
+    click(screen.getByRole("button", { name: /change language/i }));
     click(screen.getByRole("button", { name: /repeat/i }));
     expect(audioSrc()).toContain("/audio/en/");
     expect(audioSrc()).toMatch(/\/audio\/en\/43\.mp3$/);
@@ -627,7 +638,7 @@ describe("App — settings extras & guards", () => {
     render(<App />);
     // lang clamped to es => Spanish copy
     expect(
-      screen.getByRole("button", { name: /switch to english/i }),
+      screen.getByRole("button", { name: /change language/i }),
     ).toHaveTextContent("ES");
     // speed clamped: open settings and check the slider max
     fireEvent.click(screen.getByRole("button", { name: /ajustes/i }));
@@ -641,7 +652,7 @@ describe("App — settings extras & guards", () => {
     render(<App />);
     // falls back to defaults (Spanish)
     expect(
-      screen.getByRole("button", { name: /switch to english/i }),
+      screen.getByRole("button", { name: /change language/i }),
     ).toBeInTheDocument();
   });
 

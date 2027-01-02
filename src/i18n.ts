@@ -1,4 +1,4 @@
-export type Lang = "es" | "en";
+export type Lang = "es" | "en" | "pl";
 
 export const UI = {
   es: {
@@ -44,6 +44,28 @@ export const UI = {
     sec: "s",
     tapToStart: "Tap Start to shuffle and begin",
     remaining: "Remaining",
+  },
+  pl: {
+    start: "Start",
+    pause: "Pauza",
+    play: "Wzn\u00f3w",
+    next: "Nast\u0119pna",
+    prev: "Poprzednia",
+    repeat: "Powt\u00f3rz",
+    newRound: "Nowa runda",
+    roundOver: "Koniec rundy!",
+    allCalled: "Wylosowano wszystkie 54 karty",
+    speed: "Pr\u0119dko\u015b\u0107",
+    settings: "Ustawienia",
+    close: "Zamknij",
+    called: "Wywo\u0142ane",
+    style: "Styl kart",
+    language: "J\u0119zyk",
+    keepAwake: "Nie wygaszaj ekranu",
+    sound: "D\u017awi\u0119k",
+    sec: "s",
+    tapToStart: "Naci\u015bnij Start, aby potasowa\u0107 i zacz\u0105\u0107",
+    remaining: "Pozosta\u0142e",
   },
 } as const;
 

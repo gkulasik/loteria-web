@@ -1,7 +1,7 @@
 # Lotería del Desierto — single-device party caller
 
 An offline-first PWA that calls the 54 classic lotería cards: shuffles, draws
-without repeats, announces each card in Mexican Spanish or English, and
+without repeats, announces each card in Mexican Spanish, English, or Polish, and
 auto-advances at a speed you set. Players use physical tablas — this is just the
 caller, run on one device (a TV, a laptop, a phone propped on the snack table).
 
@@ -12,7 +12,7 @@ no backend and no network.
 ## Features
 
 - Shuffle → draw all 54 unique cards → "round over" → new round
-- Bilingual ES/EN: one toggle switches the UI copy, the on-screen card names,
+- Trilingual ES/EN/PL: one toggle cycles the UI copy, the on-screen card names,
   and the announcer voice together
 - Transport controls (Prev / Pause–Play / Repeat / Next) as labelled SVG icons
   with tooltips, plus keyboard shortcuts
@@ -41,7 +41,7 @@ no backend and no network.
 | ![Start screen](docs/screenshots/start.png) | ![Calling a card](docs/screenshots/playing.png) | ![Settings panel](docs/screenshots/settings.png) |
 
 Shown in Spanish; the whole interface (and the announcer's voice) switches to
-English from the language toggle.
+English or Polish from the language toggle.
 
 ## Quick start
 
@@ -77,7 +77,7 @@ fullscreen caller.
 | `npx playwright test`       | End-to-end tests                              |
 
 The whole game lives in `src/App.tsx`. The supporting modules are small and
-focused: `deck.ts` (shuffle, seedable PRNG, card styles), `i18n.ts` (ES/EN
+focused: `deck.ts` (shuffle, seedable PRNG, card styles), `i18n.ts` (ES/EN/PL
 strings), `useWakeLock.ts` (keep-awake logic), and `nosleepAssets.ts` (the
 base64 fallback videos).
 
@@ -102,11 +102,12 @@ loteria/
 │   ├── cards/classic/       54 card PNGs (248×404), keyed by id
 │   ├── audio/es/            55 Spanish clips (54 cards + intro)
 │   ├── audio/en/            55 English clips (54 cards + intro)
+│   ├── audio/pl/            55 Polish clips (54 cards + intro)
 │   └── fonts/               self-hosted Alfa Slab One (display) + Archivo (UI)
 ├── src/
 │   ├── App.tsx              the whole caller
 │   ├── deck.ts              shuffle, mulberry32 PRNG, ?seed= parsing, STYLES
-│   ├── i18n.ts              ES/EN UI strings
+│   ├── i18n.ts              ES/EN/PL UI strings
 │   ├── useWakeLock.ts       Screen Wake Lock + NoSleep fallback
 │   ├── nosleepAssets.ts     base64 muted fallback videos
 │   ├── cards.json           app copy of data/cards.json
@@ -127,9 +128,10 @@ if you need to regenerate it; each script has its own Python virtualenv.
   detection plus a 3px white border) and writes 248×404 PNGs to
   `public/cards/classic/`. Edit the grid constants for a different sheet.
 - `scripts/tts.py` renders the announcer audio with Piper offline TTS —
-  `es_MX-claude-high` for Spanish and `en_US-lessac-high` for English — writing
-  55 MP3s each to `public/audio/es/` and `public/audio/en/`. It uses the
-  `.ttsvenv` virtualenv with voices staged in `.voices/`.
+  `es_MX-claude-high` for Spanish, `en_US-lessac-high` for English, and
+  `pl_PL-gosia-medium` for Polish — writing 55 MP3s each to `public/audio/es/`,
+  `public/audio/en/`, and `public/audio/pl/`. It uses the `.ttsvenv` virtualenv
+  with voices staged in `.voices/`.
 - `scripts/nosleep.sh` generates the tiny base64 muted-video wake-lock fallbacks
   baked into `src/nosleepAssets.ts`.
 

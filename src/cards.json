@@ -1,56 +1,326 @@
 [
-  {"id": 1, "es": "El Gallo", "en": "The Rooster"},
-  {"id": 2, "es": "El Diablito", "en": "The Little Devil"},
-  {"id": 3, "es": "La Dama", "en": "The Lady"},
-  {"id": 4, "es": "El Catrín", "en": "The Dandy"},
-  {"id": 5, "es": "El Paraguas", "en": "The Umbrella"},
-  {"id": 6, "es": "La Sirena", "en": "The Mermaid"},
-  {"id": 7, "es": "La Escalera", "en": "The Ladder"},
-  {"id": 8, "es": "La Botella", "en": "The Bottle"},
-  {"id": 9, "es": "El Barril", "en": "The Barrel"},
-  {"id": 10, "es": "El Árbol", "en": "The Tree"},
-  {"id": 11, "es": "El Melón", "en": "The Melon"},
-  {"id": 12, "es": "El Valiente", "en": "The Brave Man"},
-  {"id": 13, "es": "El Gorrito", "en": "The Little Bonnet"},
-  {"id": 14, "es": "La Muerte", "en": "Death"},
-  {"id": 15, "es": "La Pera", "en": "The Pear"},
-  {"id": 16, "es": "La Bandera", "en": "The Flag"},
-  {"id": 17, "es": "El Bandolón", "en": "The Mandolin"},
-  {"id": 18, "es": "El Violoncello", "en": "The Cello"},
-  {"id": 19, "es": "La Garza", "en": "The Heron"},
-  {"id": 20, "es": "El Pájaro", "en": "The Bird"},
-  {"id": 21, "es": "La Mano", "en": "The Hand"},
-  {"id": 22, "es": "La Bota", "en": "The Boot"},
-  {"id": 23, "es": "La Luna", "en": "The Moon"},
-  {"id": 24, "es": "El Cotorro", "en": "The Parrot"},
-  {"id": 25, "es": "El Borracho", "en": "The Drunkard"},
-  {"id": 26, "es": "El Negrito", "en": "The Little Dark-Skinned Man"},
-  {"id": 27, "es": "El Corazón", "en": "The Heart"},
-  {"id": 28, "es": "La Sandía", "en": "The Watermelon"},
-  {"id": 29, "es": "El Tambor", "en": "The Drum"},
-  {"id": 30, "es": "El Camarón", "en": "The Shrimp"},
-  {"id": 31, "es": "Las Jaras", "en": "The Arrows"},
-  {"id": 32, "es": "El Músico", "en": "The Musician"},
-  {"id": 33, "es": "La Araña", "en": "The Spider"},
-  {"id": 34, "es": "El Soldado", "en": "The Soldier"},
-  {"id": 35, "es": "La Estrella", "en": "The Star"},
-  {"id": 36, "es": "El Cazo", "en": "The Pot"},
-  {"id": 37, "es": "El Mundo", "en": "The World"},
-  {"id": 38, "es": "El Apache", "en": "The Apache"},
-  {"id": 39, "es": "El Nopal", "en": "The Prickly Pear Cactus"},
-  {"id": 40, "es": "El Alacrán", "en": "The Scorpion"},
-  {"id": 41, "es": "La Rosa", "en": "The Rose"},
-  {"id": 42, "es": "La Calavera", "en": "The Skull"},
-  {"id": 43, "es": "La Campana", "en": "The Bell"},
-  {"id": 44, "es": "El Cantarito", "en": "The Little Jug"},
-  {"id": 45, "es": "El Venado", "en": "The Deer"},
-  {"id": 46, "es": "El Sol", "en": "The Sun"},
-  {"id": 47, "es": "La Corona", "en": "The Crown"},
-  {"id": 48, "es": "La Chalupa", "en": "The Canoe"},
-  {"id": 49, "es": "El Pino", "en": "The Pine Tree"},
-  {"id": 50, "es": "El Pescado", "en": "The Fish"},
-  {"id": 51, "es": "La Palma", "en": "The Palm Tree"},
-  {"id": 52, "es": "La Maceta", "en": "The Flowerpot"},
-  {"id": 53, "es": "El Arpa", "en": "The Harp"},
-  {"id": 54, "es": "La Rana", "en": "The Frog"}
+  {
+    "id": 1,
+    "es": "El Gallo",
+    "en": "The Rooster",
+    "pl": "Kogut"
+  },
+  {
+    "id": 2,
+    "es": "El Diablito",
+    "en": "The Little Devil",
+    "pl": "Diabełek"
+  },
+  {
+    "id": 3,
+    "es": "La Dama",
+    "en": "The Lady",
+    "pl": "Dama"
+  },
+  {
+    "id": 4,
+    "es": "El Catrín",
+    "en": "The Dandy",
+    "pl": "Elegant"
+  },
+  {
+    "id": 5,
+    "es": "El Paraguas",
+    "en": "The Umbrella",
+    "pl": "Parasol"
+  },
+  {
+    "id": 6,
+    "es": "La Sirena",
+    "en": "The Mermaid",
+    "pl": "Syrena"
+  },
+  {
+    "id": 7,
+    "es": "La Escalera",
+    "en": "The Ladder",
+    "pl": "Drabina"
+  },
+  {
+    "id": 8,
+    "es": "La Botella",
+    "en": "The Bottle",
+    "pl": "Butelka"
+  },
+  {
+    "id": 9,
+    "es": "El Barril",
+    "en": "The Barrel",
+    "pl": "Beczka"
+  },
+  {
+    "id": 10,
+    "es": "El Árbol",
+    "en": "The Tree",
+    "pl": "Drzewo"
+  },
+  {
+    "id": 11,
+    "es": "El Melón",
+    "en": "The Melon",
+    "pl": "Melon"
+  },
+  {
+    "id": 12,
+    "es": "El Valiente",
+    "en": "The Brave Man",
+    "pl": "Śmiałek"
+  },
+  {
+    "id": 13,
+    "es": "El Gorrito",
+    "en": "The Little Bonnet",
+    "pl": "Czepek"
+  },
+  {
+    "id": 14,
+    "es": "La Muerte",
+    "en": "Death",
+    "pl": "Śmierć"
+  },
+  {
+    "id": 15,
+    "es": "La Pera",
+    "en": "The Pear",
+    "pl": "Gruszka"
+  },
+  {
+    "id": 16,
+    "es": "La Bandera",
+    "en": "The Flag",
+    "pl": "Flaga"
+  },
+  {
+    "id": 17,
+    "es": "El Bandolón",
+    "en": "The Mandolin",
+    "pl": "Mandolina"
+  },
+  {
+    "id": 18,
+    "es": "El Violoncello",
+    "en": "The Cello",
+    "pl": "Wiolonczela"
+  },
+  {
+    "id": 19,
+    "es": "La Garza",
+    "en": "The Heron",
+    "pl": "Czapla"
+  },
+  {
+    "id": 20,
+    "es": "El Pájaro",
+    "en": "The Bird",
+    "pl": "Ptak"
+  },
+  {
+    "id": 21,
+    "es": "La Mano",
+    "en": "The Hand",
+    "pl": "Ręka"
+  },
+  {
+    "id": 22,
+    "es": "La Bota",
+    "en": "The Boot",
+    "pl": "But"
+  },
+  {
+    "id": 23,
+    "es": "La Luna",
+    "en": "The Moon",
+    "pl": "Księżyc"
+  },
+  {
+    "id": 24,
+    "es": "El Cotorro",
+    "en": "The Parrot",
+    "pl": "Papuga"
+  },
+  {
+    "id": 25,
+    "es": "El Borracho",
+    "en": "The Drunkard",
+    "pl": "Pijak"
+  },
+  {
+    "id": 26,
+    "es": "El Negrito",
+    "en": "The Little Dark-Skinned Man",
+    "pl": "Chłopiec"
+  },
+  {
+    "id": 27,
+    "es": "El Corazón",
+    "en": "The Heart",
+    "pl": "Serce"
+  },
+  {
+    "id": 28,
+    "es": "La Sandía",
+    "en": "The Watermelon",
+    "pl": "Arbuz"
+  },
+  {
+    "id": 29,
+    "es": "El Tambor",
+    "en": "The Drum",
+    "pl": "Bęben"
+  },
+  {
+    "id": 30,
+    "es": "El Camarón",
+    "en": "The Shrimp",
+    "pl": "Krewetka"
+  },
+  {
+    "id": 31,
+    "es": "Las Jaras",
+    "en": "The Arrows",
+    "pl": "Strzały"
+  },
+  {
+    "id": 32,
+    "es": "El Músico",
+    "en": "The Musician",
+    "pl": "Muzyk"
+  },
+  {
+    "id": 33,
+    "es": "La Araña",
+    "en": "The Spider",
+    "pl": "Pająk"
+  },
+  {
+    "id": 34,
+    "es": "El Soldado",
+    "en": "The Soldier",
+    "pl": "Żołnierz"
+  },
+  {
+    "id": 35,
+    "es": "La Estrella",
+    "en": "The Star",
+    "pl": "Gwiazda"
+  },
+  {
+    "id": 36,
+    "es": "El Cazo",
+    "en": "The Pot",
+    "pl": "Rondel"
+  },
+  {
+    "id": 37,
+    "es": "El Mundo",
+    "en": "The World",
+    "pl": "Świat"
+  },
+  {
+    "id": 38,
+    "es": "El Apache",
+    "en": "The Apache",
+    "pl": "Apacz"
+  },
+  {
+    "id": 39,
+    "es": "El Nopal",
+    "en": "The Prickly Pear Cactus",
+    "pl": "Opuncja"
+  },
+  {
+    "id": 40,
+    "es": "El Alacrán",
+    "en": "The Scorpion",
+    "pl": "Skorpion"
+  },
+  {
+    "id": 41,
+    "es": "La Rosa",
+    "en": "The Rose",
+    "pl": "Róża"
+  },
+  {
+    "id": 42,
+    "es": "La Calavera",
+    "en": "The Skull",
+    "pl": "Czaszka"
+  },
+  {
+    "id": 43,
+    "es": "La Campana",
+    "en": "The Bell",
+    "pl": "Dzwon"
+  },
+  {
+    "id": 44,
+    "es": "El Cantarito",
+    "en": "The Little Jug",
+    "pl": "Dzbanek"
+  },
+  {
+    "id": 45,
+    "es": "El Venado",
+    "en": "The Deer",
+    "pl": "Jeleń"
+  },
+  {
+    "id": 46,
+    "es": "El Sol",
+    "en": "The Sun",
+    "pl": "Słońce"
+  },
+  {
+    "id": 47,
+    "es": "La Corona",
+    "en": "The Crown",
+    "pl": "Korona"
+  },
+  {
+    "id": 48,
+    "es": "La Chalupa",
+    "en": "The Canoe",
+    "pl": "Łódka"
+  },
+  {
+    "id": 49,
+    "es": "El Pino",
+    "en": "The Pine Tree",
+    "pl": "Sosna"
+  },
+  {
+    "id": 50,
+    "es": "El Pescado",
+    "en": "The Fish",
+    "pl": "Ryba"
+  },
+  {
+    "id": 51,
+    "es": "La Palma",
+    "en": "The Palm Tree",
+    "pl": "Palma"
+  },
+  {
+    "id": 52,
+    "es": "La Maceta",
+    "en": "The Flowerpot",
+    "pl": "Doniczka"
+  },
+  {
+    "id": 53,
+    "es": "El Arpa",
+    "en": "The Harp",
+    "pl": "Harfa"
+  },
+  {
+    "id": 54,
+    "es": "La Rana",
+    "en": "The Frog",
+    "pl": "Żaba"
+  }
 ]
