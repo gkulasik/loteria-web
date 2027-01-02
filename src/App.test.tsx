@@ -607,6 +607,20 @@ describe("App — settings extras & guards", () => {
     expect(selects.length).toBeGreaterThanOrEqual(2);
   });
 
+  it("card-style select lists both decks with papel picado selected by default", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await user.click(screen.getByRole("button", { name: /ajustes/i }));
+    const dialog = screen.getByRole("dialog");
+    const styleSelect = within(dialog).getAllByRole("combobox")[0] as HTMLSelectElement;
+    const optionValues = within(styleSelect)
+      .getAllByRole("option")
+      .map((o) => (o as HTMLOptionElement).value);
+    expect(optionValues).toEqual(["papelpicado", "diademuertos", "classic"]);
+    // default deck for a fresh player is papel picado
+    expect(styleSelect.value).toBe("papelpicado");
+  });
+
   it("language select inside settings switches copy to English", async () => {
     const user = userEvent.setup();
     renderApp();
@@ -712,3 +726,110 @@ describe("App — CardImg self-healing (fake timers)", () => {
     expect(img.src).toBe(`${base}?r=3`);
   });
 });
+
+// ---------------------------------------------------------------------------
+// Card-style switching: the deck a player picks must actually change the card
+// art that renders, persist across reloads, and switch cleanly back and forth.
+// ---------------------------------------------------------------------------
+describe("App — card-style switching", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.clearAllTimers();
+    vi.useRealTimers();
+  });
+
+  /** The dir segment of the current big-card image, e.g. "papelpicado". */
+  function currentCardDir(): string {
+    const img = document.querySelector(".bigcard img") as HTMLImageElement | null;
+    const m = img?.src.match(/cards\/([^/]+)\/\d+\.webp/);
+    return m ? m[1] : "";
+  }
+
+  function openSettings() {
+    click(screen.getByRole("button", { name: /ajustes/i }));
+  }
+  function styleSelect(): HTMLSelectElement {
+    const dialog = screen.getByRole("dialog");
+    return within(dialog).getAllByRole("combobox")[0] as HTMLSelectElement;
+  }
+  function selectStyle(value: string) {
+    act(() => {
+      fireEvent.change(styleSelect(), { target: { value } });
+    });
+  }
+
+  it("serves papel-picado art by default and swaps the image dir to día de muertos when switched", () => {
+    renderFake({ speed: 20 });
+    startFake();
+    // default deck
+    expect(currentCardDir()).toBe("papelpicado");
+
+    openSettings();
+    selectStyle("diademuertos");
+    // the very same card now loads from the other deck's folder
+    expect(currentCardDir()).toBe("diademuertos");
+  });
+
+  it("switches back to papel picado after selecting día de muertos", () => {
+    renderFake({ speed: 20 });
+    startFake();
+    openSettings();
+
+    selectStyle("diademuertos");
+    expect(currentCardDir()).toBe("diademuertos");
+
+    selectStyle("papelpicado");
+    expect(currentCardDir()).toBe("papelpicado");
+  });
+
+  it("keeps the same card subject when the style changes — only the art differs", () => {
+    renderFake({ speed: 20 });
+    startFake();
+    const nameBefore = currentCardName();
+    const idBefore = (document.querySelector(".bigcard img") as HTMLImageElement)
+      .src.match(/\/(\d+)\.webp/)?.[1];
+
+    openSettings();
+    selectStyle("diademuertos");
+
+    // swapping the deck must not change which card is being called
+    expect(currentCardName()).toBe(nameBefore);
+    const idAfter = (document.querySelector(".bigcard img") as HTMLImageElement)
+      .src.match(/\/(\d+)\.webp/)?.[1];
+    expect(idAfter).toBe(idBefore);
+  });
+
+  it("persists the chosen style to localStorage", () => {
+    renderFake({ speed: 20 });
+    startFake();
+    openSettings();
+    selectStyle("diademuertos");
+    act(() => {}); // flush the prefs-write effect
+    const saved = JSON.parse(localStorage.getItem("loteria.prefs")!);
+    expect(saved.styleId).toBe("diademuertos");
+  });
+
+  it("restores a persisted non-default style on reload", () => {
+    // player previously chose día de muertos
+    const { unmount } = renderFake({ speed: 20, styleId: "diademuertos" });
+    startFake();
+    expect(currentCardDir()).toBe("diademuertos");
+    unmount();
+
+    // fresh mount reads the persisted pref and keeps the chosen deck
+    renderFake({ speed: 20, styleId: "diademuertos" });
+    startFake();
+    expect(currentCardDir()).toBe("diademuertos");
+  });
+
+  it("falls back to the default deck when a persisted style no longer exists", () => {
+    // a stale/unknown deck id must not break rendering — resolve to the default
+    renderFake({ speed: 20, styleId: "nonexistent-deck" });
+    startFake();
+    expect(currentCardDir()).toBe("papelpicado");
+  });
+});
+

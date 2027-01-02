@@ -160,13 +160,26 @@ describe("edge cases", () => {
 });
 
 describe("STYLES registry", () => {
-  it("has at least the classic style", () => {
+  it("ships both custom decks plus classic, with papel picado as the default", () => {
+    expect(STYLES.map((s) => s.id)).toEqual([
+      "papelpicado",
+      "diademuertos",
+      "classic",
+    ]);
+    // first entry is the default offered to new players
+    expect(STYLES[0].id).toBe("papelpicado");
+  });
+
+  it("still offers the classic deck", () => {
     expect(STYLES.some((s) => s.id === "classic")).toBe(true);
   });
 
-  it("every style has unique id and a dir", () => {
+  it("every style has unique id, a dir, and an image extension", () => {
     const ids = STYLES.map((s) => s.id);
     expect(new Set(ids).size).toBe(ids.length);
-    for (const s of STYLES) expect(s.dir.length).toBeGreaterThan(0);
+    for (const s of STYLES) {
+      expect(s.dir.length).toBeGreaterThan(0);
+      expect(["webp", "png"]).toContain(s.ext);
+    }
   });
 });

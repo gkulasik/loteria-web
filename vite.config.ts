@@ -12,7 +12,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["cards/**/*.png", "audio/**/*.mp3"],
+      includeAssets: ["cards/**/*.webp", "cards/**/*.png", "audio/**/*.mp3"],
       manifest: {
         name: "Lotería",
         short_name: "Lotería",
@@ -30,7 +30,7 @@ export default defineConfig({
         ]
       },
       workbox: {
-        globPatterns: ["**/*.{js,css,html,png,mp3,json}"],
+        globPatterns: ["**/*.{js,css,html,png,webp,mp3,json}"],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         navigateFallback: base
       }

@@ -235,7 +235,7 @@ test.describe("PWA", () => {
         controller: !!navigator.serviceWorker.controller,
         entries,
         shell: await matched(base + "index.html"),
-        card: await matched(base + "cards/classic/1.png"),
+        card: await matched(base + "cards/papelpicado/1.webp"),
         audioEs: await matched(base + "audio/es/1.mp3"),
       };
     });
